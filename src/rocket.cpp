@@ -45,6 +45,34 @@ void Rocket::run(const Earth& earth , double pace, RocketRender& roc_render)
   
 }
 
+ForceVec Rocket::get_dragForce(const quantity <kg/m3>& density) const{
+
+    const auto zero = make_vec<isq::force, N>(0, 0, 0);
+    if (density <=0 * kg/m3) return zero;
+
+    Vector3D v_vec3 = get_velocity();
+    Vec3 v_raw {v_vec3.x, v_vec3.y, v_vec3.z};
+    const double v = v_raw.magnitude();
+
+    if(v==0) {
+        //std::cout<<"v=0";
+        return zero;
+    }
+
+    const double k = (0.5 * density * active()->get_sRef() * get_C_total()).numerical_value_in(kg / m);
+    const double s = -k * v;
+
+    return make_vec<isq::force, N>(s * v_raw[0], s * v_raw[1], s * v_raw[2]);
+};
+
+
+std::unique_ptr<Stage> Rocket::separate_booster(){
+    upper_stage_->move_parameters(*booster_);
+    std::unique_ptr<Stage> booster = std::move(booster_);
+    booster_ = nullptr;
+    return booster;
+}
+
 
 
 void Rocket::print_status() const{

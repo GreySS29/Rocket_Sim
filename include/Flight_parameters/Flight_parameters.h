@@ -30,7 +30,6 @@ class Flight_parameters
 
     void update_flight_par (Vector3D rocket_vel, quantity<m> length , quantity<kg/m3> density,  
         quantity<m2> a_wet, const Stage* stage, double altitude) {
-
         set_real_velocity(rocket_vel);
         set_mach_number();
         set_dynamic_pressure();

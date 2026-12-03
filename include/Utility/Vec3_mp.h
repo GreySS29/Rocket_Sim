@@ -1,3 +1,5 @@
+#pragma once
+
 #include <mp-units/systems/isq.h>
 #include <mp-units/systems/si.h>
 #include <mp-units/utility/cartesian_vector.h>
@@ -15,3 +17,4 @@ constexpr auto make_vec(double x, double y, double z) {
 using VelocityVec     = vec_quantity<isq::velocity, m / s>;
 using AccelerationVec = vec_quantity<isq::acceleration, m / s2>;
 using PositionVec     = vec_quantity<isq::position_vector, m>;
+using ForceVec = vec_quantity<isq::force, N>;

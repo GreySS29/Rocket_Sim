@@ -5,6 +5,7 @@
 #include "GUI/RocketRender.h"
 #include "Rocket_components/Stage.h"
 #include "Flight_parameters/Flight_parameters.h"
+#include "Utility/Vec3_mp.h"
 
 class Rocket  {
     private:
@@ -52,23 +53,20 @@ class Rocket  {
         if(booster_)
             return booster_->empty_tank();
         return upper_stage_->empty_tank();
-        }
+    }
 
 
     Vector3D get_velocity() const {return active()->get_velocity();};
     Vector3D get_acceleration() const {return  active()->get_acceleration();}
     Vector3D get_position() const {return active()->get_position();}
     Vector3D get_position_above_face() const {return active()->get_position_above_surface();}
+    quantity<one> get_C_total() const {return flight_p_.get_sum_drag();}
+    ForceVec get_dragForce(const quantity <kg/m3>& density) const;
     
     void run (const Earth& earth, double pace,RocketRender& roc_render);
  
 
-    std::unique_ptr<Stage> separate_booster(){
-        upper_stage_->move_parameters(*booster_);
-        std::unique_ptr<Stage> booster = std::move(booster_);
-        booster_ = nullptr;
-        return booster;
-    }
+    std::unique_ptr<Stage> separate_booster();
 
     void set_direction(double angle) { active()->set_direction(angle);};
     Vector3D get_direction() const { return active() ->get_thrust_direction();} 

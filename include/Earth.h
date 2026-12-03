@@ -40,7 +40,26 @@ class Earth : public Physic_object
     double drag = 0.5 * density * v * v * object->get_C_D() * object->get_AREA();
     
     return v_vec.normalize() * (-drag);
-};
+    };
+
+    // Vector3D get_dragForce_with_coef(const Rocket& rocket) const{
+    // quantity <kg/m3> density = get_air_density();
+    // if (density <=0 * kg/m3) return Vector3D(0,0,0);
+
+    // Vector3D v_vec = rocket->get_velocity();
+    // double v = v_vec.magnitude();
+
+    // if(v==0) {
+    //     //std::cout<<"v=0";
+    //     return Vector3D(0,0,0); 
+        
+    // }
+
+    // double C_total = rocket->get_C_total() * 1.0;
+    // double drag = 0.5 * rocket->get_sRef() * density * v * v * C_total ; 
+    
+    // return v_vec.normalize() * (-drag);
+    // };
 
 
     Vector3D surfacePoint(double height_above_surface) const // for objects' construction 
