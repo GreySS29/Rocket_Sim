@@ -64,6 +64,7 @@ class Rocket  {
     ForceVec get_dragForce(const quantity <kg/m3>& density) const;
     
     void run (const Earth& earth, double pace,RocketRender& roc_render);
+    void run_new (const Earth& earth, double pace,RocketRender& roc_render);
  
 
     std::unique_ptr<Stage> separate_booster();
