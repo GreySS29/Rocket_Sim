@@ -39,6 +39,7 @@ void Rocket::run(const Earth& earth , double pace, RocketRender& roc_render)
     roc_render.add_trajectory(this->get_position_above_face().x, this->get_position_above_face().y);
     roc_render.add_mass(get_mass());
     roc_render.add_velocity(this->get_velocity().magnitude());
+    roc_render.push_telemetry(pace);
 
     //fill atmoshpereRender
     
@@ -49,8 +50,10 @@ void Rocket::run_new(const Earth& earth , double pace, RocketRender& roc_render)
 {
 
     Vector3D G_force = gravity_vec(earth, *this);
-    ForceVec A_force = get_dragForce(earth.get_air_density());
+    ForceVec a_force = get_dragForce(earth.get_air_density());
     // to make a temporary convertion from forceVec to Vector3D 
+    Vec3 A_forceV3 = a_force.numerical_value_in(N);
+    Vector3D A_force {A_forceV3[0],A_forceV3[1],A_forceV3[2]};
     
     Vector3D F_total = active()->run_engine(true, pace)+ // vector thrust_vorce (reduce tank fluel_mass and mass_stage)
         G_force+A_force;
@@ -69,6 +72,7 @@ void Rocket::run_new(const Earth& earth , double pace, RocketRender& roc_render)
     roc_render.add_trajectory(this->get_position_above_face().x, this->get_position_above_face().y);
     roc_render.add_mass(get_mass());
     roc_render.add_velocity(this->get_velocity().magnitude());
+    roc_render.push_telemetry(pace);
 
     //fill atmoshpereRender
     

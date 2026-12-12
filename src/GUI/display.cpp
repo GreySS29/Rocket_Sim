@@ -417,36 +417,35 @@ void Display::drawDataPanel(int panelWidth, int windowWidth, int windowHeight) c
 
     if (!traj.empty()) {
         const std::size_t idx = std::min(currentStep, traj.size() - 1);
-        const double dt = 0.1;
+        Telemetry s;
+        if (idx < rocket.history.size()) {
+            s = rocket.history[idx];
+        } else {                                   // запасной вариант для Live
+            s.time        = static_cast<double>(idx);
+            s.velocity    = rocket.velocity;
+            s.angle       = rocket.angle;
+            s.mass        = rocket.mass;
+            s.separating  = rocket.separating;
+            s.temperature = rocket.atmorender.temperature;
+            s.pressure    = rocket.atmorender.pressure;
+            s.density     = rocket.atmorender.density;
+        }
 
-        const double time     = static_cast<double>(idx) * dt / 10 ;
+        const double time     = s.time;
         const double height   = traj[idx].second;
         const double distance = traj[idx].first;
+        const double speed    = s.velocity;
+        const double angle    = s.angle;
+        const double mass     = s.mass;
 
-        double speed = rocket.velocity;
-        double angle = rocket.angle;
-        double mass = rocket.mass;
+        std::string temperature = std::format("Temperature: {::N[.2f]}", s.temperature);
+        std::string pressure    = std::format("Pressure: {::N[.2f]}", s.pressure);
+        const double tempC   = s.temperature.numerical_value_in(si::kelvin) - 273.15;
+        const double density = s.density.numerical_value_in(si::kilogram / pow<3>(si::metre));
+        std::string densityStr = "Density: " + formatNumber(density, 4) + " kg/m^3";
+        std::string separate = s.separating ? "separated" : "booster exist";
 
-        //Atmosphere
-        std::string temperature = std::format(
-        "Temperature: {::N[.2f]}",rocket.atmorender.temperature
-        );
-
-        const double tempC =
-         rocket.atmorender.temperature.numerical_value_in(si::kelvin) - 273.15;
-
-
-        std::string pressure = std::format(
-        "Pressure: {::N[.2f]}",rocket.atmorender.pressure
-        );
-        const double density =
-            rocket.atmorender.density.numerical_value_in(
-            si::kilogram / pow<3>(si::metre));
-            std::string densityStr =
-            "Density: " + formatNumber(density, 4) + " kg/m^3";
-
-
-        std::string separate = rocket.separating ? "separated" : "booster exist";
+     
     
 
         double x = 40.0;

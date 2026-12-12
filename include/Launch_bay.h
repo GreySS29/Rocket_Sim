@@ -10,7 +10,7 @@
 class Launch_bay {
 
     public:
-    void launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket ,RocketRender&, Log& log);
+    void launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket ,RocketRender&, Log& log,bool new_fun);
     void launch_falcon9_from_panel(Earth& earth, std::unique_ptr<Rocket>& rocket,RocketRender& roc_render, auto PACE , int angle , ExDataGUI& exdata){
         if (!roc_render.separating) // bad idea temp 
         {

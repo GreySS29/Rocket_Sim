@@ -100,7 +100,7 @@ void runLiveSimulation(Earth& earth, Fabric& fabric, Launch_bay& launch_bay,
     server.stop();
 }
 
-int main_s()
+int main()
 {
     Log log;
     Earth earth;
@@ -111,7 +111,8 @@ int main_s()
    
     Display display(render);
     Display::setInstance(display);
-    display.setAnimationSpeed(1.0);
+    display.setAnimationSpeed(50.0);
+
  
     MainWindow menu;
     const MainWindow::Choice choice = menu.run();
@@ -119,14 +120,17 @@ int main_s()
     switch (choice) {
         case MainWindow::Choice::Auto:
         case MainWindow::Choice::Manual: {
-            std::unique_ptr<Rocket> rocket = fabric.create_falcon9(earth);
-            launch_bay.launch_falcon9(earth, rocket, render, log);
- 
+            auto rocketA = fabric.create_falcon9(earth);
+           // auto rocketB = fabric.create_falcon9(earth);
+
+            launch_bay.launch_falcon9(earth, rocketA, render,  log, false);
+
             const Display::Mode mode = (choice == MainWindow::Choice::Auto)
-                ? Display::Mode::Auto
-                : Display::Mode::Manual;
- 
-            display.run(0, nullptr, mode);
+                ? Display::Mode::Auto : Display::Mode::Manual;
+
+            Display::setInstance(display);
+            display.run(0, nullptr, mode);  
+       
             break;
         }
  
@@ -143,7 +147,7 @@ int main_s()
 }
 
 
-int main(int argc, char** argv) {
+int main_s(int argc, char** argv) {
 
     try
     {
@@ -153,7 +157,7 @@ int main(int argc, char** argv) {
         RocketRender render;
         Launch_bay launch_bay;
         std::unique_ptr<Rocket> rocket = fabric.create_falcon9(earth);
-         launch_bay.launch_falcon9(earth, rocket, render, log);
+        launch_bay.launch_falcon9(earth, rocket, render, log,false);
         
         
    

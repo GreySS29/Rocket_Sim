@@ -7,6 +7,17 @@
 #include "AtmosphereRender.h"
 
 
+struct Telemetry {
+    double time = 0.0;
+    double velocity = 0.0;
+    double angle = 0.0;
+    double mass = 0.0;
+    bool   separating = false;
+    quantity<K>       temperature;
+    quantity<Pa>      pressure;
+    quantity<kg / m3> density;
+};
+
 using std::vector;
 class RocketRender {
 
@@ -21,6 +32,10 @@ class RocketRender {
     vector<Vector3D> a_force;
     vector<Vector3D> f_force;
     AtmosphereRender atmorender;
+
+
+    vector<Telemetry> history;  
+    double sim_time = 0.0;
 
     //constr
     RocketRender(){};
@@ -39,6 +54,14 @@ class RocketRender {
         atmorender.set_temperature(temp);
         atmorender.set_pressure(pres);
         atmorender.set_density(dens);
+    }
+
+    void push_telemetry(double dt) {
+        sim_time += dt;
+        history.push_back({
+            sim_time, velocity, angle, mass, separating,
+            atmorender.temperature, atmorender.pressure, atmorender.density
+        });
     }
 
     vector<std::pair<double,double>> get_max_min_traj () const ; // will be not nessessary 
