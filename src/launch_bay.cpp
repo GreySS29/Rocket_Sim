@@ -1,6 +1,6 @@
 #include "../include/Launch_bay.h"
 
-void Launch_bay::launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket , RocketRender& roc_render, Log& log)
+void Launch_bay::launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket , RocketRender& roc_render, Log& log, bool new_fun) //remove bool
 {
     rocket->print_status();
     earth.get_status();
@@ -19,8 +19,15 @@ void Launch_bay::launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket , 
         double t = step* PACE;
 
         quantity<m> altitude = rocket->get_position_above_face().y * m;
+        if (altitude <= 0 *m ) 
+        {
+         std::cout<< "altitude  - Ground";
+         break;
+        }
         earth.update(altitude);
-        rocket ->run(earth,PACE, roc_render);
+       roc_render.add_atmo_parameters(earth.get_temperature(),earth.get_pressure(),earth.get_air_density());
+       if (new_fun) rocket ->run_new(earth,PACE, roc_render);
+       else rocket -> run(earth,PACE, roc_render);
         
       //   if(step % 10 == 0) {
             rocket ->print_status_flight_short(log.ofs_flight, step);
@@ -47,8 +54,15 @@ void Launch_bay::launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket , 
       double t = step* PACE;
         
       quantity<m> altitude = rocket->get_position_above_face().y * m;
+      if (altitude <= 0 *m ) 
+        {
+         std::cout<< "altitude  - Ground";
+         break;
+        }
       earth.update(altitude);
-      rocket ->run(earth,PACE,roc_render);
+      roc_render.add_atmo_parameters(earth.get_temperature(),earth.get_pressure(),earth.get_air_density());
+      if (new_fun) rocket ->run_new(earth,PACE, roc_render);
+       else rocket -> run(earth,PACE, roc_render);
       
       // if(step % 20 == 0) {
          rocket ->print_status_flight_short(log.ofs_flight, step);
@@ -63,6 +77,8 @@ void Launch_bay::launch_falcon9(Earth& earth, std::unique_ptr<Rocket>& rocket , 
    rocket->print_status(); 
 
 };
+
+
 
 void Launch_bay::launch_def_rock(Earth& earth,std::unique_ptr<Rocket>& rocket, RocketRender& roc_render)
 {

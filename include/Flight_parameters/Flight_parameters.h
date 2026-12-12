@@ -5,6 +5,7 @@
 
 #include "FrictionDrag.h"
 #include "PressureDrag.h"
+#include "WaveDrag.h"
 
 class Flight_parameters
 {
@@ -17,6 +18,8 @@ class Flight_parameters
     quantity<one> get_reynolds_number() const {return reynolds_number_;};
     quantity<one> get_friction_drag() const {return friction_drag_;};
     quantity<one> get_pressure_drag() const {return pressure_drag_;}
+    quantity<one> get_wave_drag() const {return wave_drag_;};
+    quantity<one> get_sum_drag() const {return sum_drag_;};
 
 
     //last force
@@ -27,7 +30,6 @@ class Flight_parameters
 
     void update_flight_par (Vector3D rocket_vel, quantity<m> length , quantity<kg/m3> density,  
         quantity<m2> a_wet, const Stage* stage, double altitude) {
-
         set_real_velocity(rocket_vel);
         set_mach_number();
         set_dynamic_pressure();
@@ -35,7 +37,8 @@ class Flight_parameters
         friction_drag_ = fdrag_.calculate_friction_drag(reynolds_number_,mach_number_, stage, a_wet) * aero_scale(altitude);
         // fdrag.check_2(reynolds_number,mach_number, density, mp_units::abs(magnitude(real_velocity)), a_wet);
         pressure_drag_ = pdrag_.calculate_pressure_drag(mach_number_, stage) * aero_scale(altitude);
-
+        wave_drag_ = wdrag_.calculate_wave_drag(mach_number_);
+        sum_drag_ = wave_drag_ + pressure_drag_ + friction_drag_;
     }
 
 
@@ -55,6 +58,7 @@ class Flight_parameters
         reynolds_number_ = (atm_.get_density() * magnitude(real_velocity_) * lenght) / atm_.get_viscosity();
     }
 
+
     
     void print_parameters (std::ofstream& ofs) const {
         ofs << "Vr :" << get_real_velocity() << '\t' 
@@ -62,7 +66,9 @@ class Flight_parameters
         << "Q :" << get_dynamic_pressure() << '\t'
         << "R :" << get_reynolds_number() << '\t'
         << "Dfric :" << get_friction_drag() << '\t'
-        << "Dpress :" << get_pressure_drag() << '\n';
+        << "Dpress :" << get_pressure_drag() << '\t'
+        << "Dwave :" << get_wave_drag() << '\t'
+        << "D_all" << get_sum_drag() << '\n';
     }
 
     // void print_parameters () const  {
@@ -81,9 +87,12 @@ class Flight_parameters
     quantity<one> reynolds_number_;
     quantity<one> friction_drag_;
     quantity<one> pressure_drag_;
+    quantity<one> wave_drag_;
+    quantity<one> sum_drag_;
     const Atmosphere& atm_;
     FrictionDrag fdrag_;
     PressureDrag pdrag_;
+    WaveDrag wdrag_;
 
 
 
